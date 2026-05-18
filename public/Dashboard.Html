@@ -1,0 +1,168 @@
+
+
+<html>
+
+<head>
+
+  <title>Hospital Dashboard</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body>
+
+<h1>🏥 Hospital Dashboard</h1>
+
+<button onclick="window.location.href='/AddPatient.html'">
+  ➕ Add Patient
+</button>
+
+<button onclick="window.location.href='/Patients.html'">
+  👨‍⚕ Patients List
+</button>
+
+<hr>
+
+<h2>🚨 Quick Alerts</h2>
+
+<div id="quickAlerts">
+  Loading...
+</div>
+
+<script>
+
+async function loadAlerts() {
+
+  const quickAlerts =
+    document.getElementById("quickAlerts");
+
+  try {
+
+    const res =
+      await fetch("/history");
+
+    const alerts =
+      await res.json();
+
+    quickAlerts.innerHTML = "";
+
+    if (alerts.length === 0) {
+
+      quickAlerts.innerHTML =
+        "No alerts yet";
+
+      return;
+
+    }
+
+    alerts.forEach(alert => {
+
+      const div =
+        document.createElement("div");
+
+      div.innerHTML = `
+
+        <hr>
+
+        🚨 ${alert.name}<br>
+
+        🛏 Bed: ${alert.bed}<br>
+
+        📄 ${alert.reason}<br>
+
+        📞 ${alert.familyPhone}<br>
+
+        ⏰ ${alert.time}
+
+      `;
+
+      quickAlerts.appendChild(div);
+
+    });
+
+  } catch(err) {
+
+    quickAlerts.innerHTML =
+      "ERROR LOADING ALERTS";
+
+    console.log(err);
+
+  }
+
+}
+
+loadAlerts();
+
+setInterval(loadAlerts, 1000);
+
+<script type="module">
+
+import {
+
+  initializeApp
+
+} from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+
+  getMessaging,
+
+  getToken
+
+} from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
+
+const firebaseConfig = {
+
+  // YOUR FIREBASE CONFIG
+
+};
+
+const app =
+  initializeApp(firebaseConfig);
+
+const messaging =
+  getMessaging(app);
+
+async function setupNotifications() {
+
+  const token =
+    await getToken(messaging, {
+
+      vapidKey:
+        "YOUR_VAPID_KEY"
+
+    });
+
+  console.log(token);
+
+  await fetch("/save-token", {
+
+    method: "POST",
+
+    headers: {
+
+      "Content-Type":
+        "application/json"
+
+    },
+
+    body: JSON.stringify({
+
+      username: "doctor1",
+
+      token
+
+    })
+
+  });
+
+}
+
+setupNotifications();
+
+</body>
+
+</html>

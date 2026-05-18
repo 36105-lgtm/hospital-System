@@ -1,0 +1,128 @@
+/*  MAIN PAGE */
+
+body {
+
+  margin: 0;
+  padding: 20px;
+
+  font-family: Arial, sans-serif;
+
+  /*  Medical wallpaper */
+  background-image: url("https://images.unsplash.com/photo-1586773860418-d37222d8fce3?q=80&w=2070&auto=format&fit=crop");
+
+  background-size: cover;
+
+  background-position: center;
+
+  background-repeat: no-repeat;
+
+  background-attachment: fixed;
+
+  color: white;
+
+}
+
+
+/* DARK OVERLAY */
+
+body::before {
+
+  content: "";
+
+  position: fixed;
+
+  inset: 0;
+
+  background: rgba(0,0,0,0.55);
+
+  z-index: -1;
+
+}
+
+
+/* TITLES */
+
+h1 {
+
+  font-size: 50px;
+
+  text-shadow: 0 0 15px cyan;
+
+}
+
+h2 {
+
+  text-shadow: 0 0 10px cyan;
+
+}
+
+
+/* BUTTONS */
+
+button {
+
+  background: #00bcd4;
+
+  border: none;
+
+  padding: 12px 18px;
+
+  margin-right: 10px;
+  margin-bottom: 10px;
+
+  border-radius: 10px;
+
+  color: white;
+
+  cursor: pointer;
+
+  font-size: 16px;
+
+  transition: 0.3s;
+
+}
+
+button:hover {
+
+  transform: scale(1.05);
+
+  opacity: 0.8;
+
+}
+
+
+/*GLASS EFFECT */
+
+#quickAlerts,
+#patients,
+form,
+.patient {
+
+  background: rgba(255,255,255,0.1);
+
+  padding: 15px;
+
+  border-radius: 15px;
+
+  backdrop-filter: blur(10px);
+
+  margin-bottom: 10px;
+
+}
+
+
+/* INPUTS */
+
+input {
+
+  padding: 12px;
+
+  width: 250px;
+
+  border: none;
+
+  border-radius: 10px;
+
+  outline: none;
+
+}

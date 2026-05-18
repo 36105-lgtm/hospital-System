@@ -1,0 +1,70 @@
+<html>
+
+  <title>Patients</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body>
+
+<h1>👥 Patients List</h1>
+
+<button onclick="window.location.href='/Dashboard.html'">
+  ⬅ Back
+</button>
+
+<br><br>
+
+<div id="patients">
+  Loading patients...
+</div>
+
+<script>
+
+async function loadPatients() {
+
+  const res = await fetch("/patients");
+
+  const data = await res.json();
+
+  const patientsDiv = document.getElementById("patients");
+
+  patientsDiv.innerHTML = "";
+
+  data.forEach(p => {
+
+    const div = document.createElement("div");
+
+    div.className = "patient";
+
+    div.innerHTML = `
+      <hr>
+      <h3>${p.name}</h3>
+      🛏 Bed: ${p.bed}<br>
+      ❤️ HR: ${p.heartRate}<br>
+      🫁 Oxygen: ${p.oxygen}%<br>
+      🌡 Temp: ${p.temp}<br>
+      📊 Status: ${p.status}
+       📞 Family:${p.familyPhone}<br>
+    `;
+
+    patientsDiv.appendChild(div);
+
+  });
+
+}
+
+<script src="logout.js"></script>
+<button onclick="logout()" class="logout-btn">
+  🚪 Logout
+</button>
+
+loadPatients();
+
+setInterval(loadPatients, 1000);
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,185 @@
+
+
+
+<html>
+
+<head>
+
+  <title>Nurse Dashboard</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+</head>
+<button onclick="logout()">
+  🚪 Logout
+</button>
+
+<body>
+
+<h1>👩‍⚕ Nurse Dashboard</h1>
+
+<h2>🚨 Live Alerts</h2>
+
+<div id="alerts"></div>
+
+<script>
+
+async function loadAlerts() {
+
+  const res =
+    await fetch("/history");
+
+  const alerts =
+    await res.json();
+
+  const container =
+    document.getElementById("alerts");
+
+  container.innerHTML = "";
+
+  alerts.forEach(alert => {
+
+    const div =
+      document.createElement("div");
+
+    div.className = "patient";
+
+    div.innerHTML = `
+
+      🚨 ${alert.name}<br>
+
+      Bed: ${alert.bed}<br>
+
+      ${alert.reason}<br>
+
+      ${alert.time}<br><br>
+
+      <button onclick="
+        resolveAlert(
+          '${alert.name}'
+        )
+      ">
+        ✅ FINISHED
+      </button>
+
+      <hr>
+
+    `;
+
+    container.appendChild(div);
+
+  });
+
+}
+
+async function resolveAlert(patientName) {
+
+  await fetch("/resolve-alert", {
+
+    method: "POST",
+
+    headers: {
+      "Content-Type": "application/json"
+    },
+
+    body: JSON.stringify({
+
+      patientName,
+
+      handledBy: "Nurse"
+
+    })
+
+  });
+
+  alert("Marked Finished");
+
+}
+
+loadAlerts();
+
+setInterval(loadAlerts, 1000);
+
+</script>
+<script>
+
+function logout() {
+
+  window.location.href =
+    "/index.html";
+
+}
+
+<script type="module">
+
+import {
+
+  initializeApp
+
+} from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+
+  getMessaging,
+
+  getToken
+
+} from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
+
+const firebaseConfig = {
+
+  // YOUR FIREBASE CONFIG
+
+};
+
+const app =
+  initializeApp(firebaseConfig);
+
+const messaging =
+  getMessaging(app);
+
+async function setupNotifications() {
+
+  const token =
+    await getToken(messaging, {
+
+      vapidKey:
+        "YOUR_VAPID_KEY"
+
+    });
+
+  console.log(token);
+
+  await fetch("/save-token", {
+
+    method: "POST",
+
+    headers: {
+
+      "Content-Type":
+        "application/json"
+
+    },
+
+    body: JSON.stringify({
+
+      username: "doctor1",
+
+      token
+
+    })
+
+  });
+
+}
+
+setupNotifications();
+
+</script>
+
+
+</body>
+
+</html>

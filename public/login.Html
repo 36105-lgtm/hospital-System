@@ -1,0 +1,262 @@
+
+
+
+
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>Hospital Login</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body>
+
+<h1>🏥 Medical Alert System</h1>
+
+<h2>Login</h2>
+
+<form id="loginForm">
+
+  <input
+    type="text"
+    id="username"
+    placeholder="Username"
+    required
+  >
+
+  <br><br>
+
+  <input
+    type="password"
+    id="password"
+    placeholder="Password"
+    required
+  >
+
+  <br><br>
+
+  <select id="loginRole">
+
+    <option value="admin">
+      Admin
+    </option>
+
+    <option value="doctor">
+      Doctor
+    </option>
+
+    <option value="nurse">
+      Nurse
+    </option>
+
+    <option value="reception">
+      Reception
+    </option>
+
+  </select>
+
+  <br><br>
+
+  <button type="submit">
+    Login
+  </button>
+
+</form>
+
+<br>
+
+<h2>Create Account</h2>
+
+<form id="registerForm">
+
+  <input
+    type="text"
+    id="newUsername"
+    placeholder="New Username"
+    required
+  >
+
+  <br><br>
+
+  <input
+    type="password"
+    id="newPassword"
+    placeholder="New Password"
+    required
+  >
+
+  <br><br>
+
+  <select id="role">
+
+    <option value="admin">
+      Admin
+    </option>
+
+    <option value="doctor">
+      Doctor
+    </option>
+
+    <option value="nurse">
+      Nurse
+    </option>
+
+    <option value="reception">
+      Reception
+    </option>
+
+  </select>
+
+  <br><br>
+
+  <button type="submit">
+    Create Account
+  </button>
+
+</form>
+
+<p id="msg"></p>
+
+<script>
+
+// 🔐 LOGIN
+document.getElementById("loginForm")
+.addEventListener("submit", async (e) => {
+
+  e.preventDefault();
+
+  const username =
+    document.getElementById("username").value;
+
+  const password =
+    document.getElementById("password").value;
+
+  const role =
+    document.getElementById("loginRole").value;
+
+  const res = await fetch("/login", {
+
+    method: "POST",
+
+    headers: {
+      "Content-Type": "application/json"
+    },
+
+    body: JSON.stringify({
+
+      username,
+      password,
+      role
+
+    })
+
+  });
+
+  const data = await res.json();
+
+  if (data.success) {
+
+    if (data.role === "admin") {
+
+      window.location.href =
+        "/AdminDashboard.html";
+
+    }
+
+    else if (data.role === "doctor") {
+
+      window.location.href =
+        "/DoctorDashboard.html";
+
+    }
+
+    else if (data.role === "nurse") {
+
+      window.location.href =
+        "/NurseDashboard.html";
+
+    }
+
+    else if (data.role === "reception") {
+
+      window.location.href =
+        "/ReceptionDashboard.html";
+
+    }
+
+  }
+
+  else {
+
+    document.getElementById("msg").innerText =
+      "❌ Invalid Login";
+
+  }
+
+});
+
+
+// 📝 REGISTER
+document.getElementById("registerForm")
+.addEventListener("submit", async (e) => {
+
+  e.preventDefault();
+
+  const username =
+    document.getElementById("newUsername").value;
+
+  const password =
+    document.getElementById("newPassword").value;
+
+  const role =
+    document.getElementById("role").value;
+
+  const res = await fetch("/register", {
+
+    method: "POST",
+
+    headers: {
+      "Content-Type": "application/json"
+    },
+
+    body: JSON.stringify({
+
+      username,
+      password,
+      role
+
+    })
+
+  });
+
+  const data = await res.json();
+
+  if (data.success) {
+
+    document.getElementById("msg").innerText =
+      "✅ Account Created";
+
+  }
+
+  else {
+
+    document.getElementById("msg").innerText =
+      data.message;
+
+  }
+
+});
+
+</script>
+
+</body>
+
+</html>
