@@ -3,17 +3,51 @@ const http = require("http");
 const { Server } = require("socket.io");
 const sqlite3 = require("sqlite3").verbose();
 
+const helmet =
+  require("helmet");
+
+const cors =
+  require("cors");
+
+const rateLimit =
+  require("express-rate-limit");
+
+const geoip =
+  require("geoip-lite");
+
+
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
 
+// SECURITY
+app.use(helmet());
+
+app.use(cors());
+
+const limiter = rateLimit({
+
+  windowMs:
+    15 * 60 * 1000,
+
+  max: 100,
+
+  message:
+    "Too many requests"
+
+});
+
+app.use(limiter);
+
+
 //  MIDDLEWARE
 app.use(express.static("public"));
+
 app.use(express.json());
 
 
-//  OPEN LOGIN PAGE
+//  REDIRECT
 app.get("/", (req, res) => {
 
   res.redirect("/login.html");
@@ -47,7 +81,7 @@ const db = new sqlite3.Database(
 );
 
 
-// 👥 USERS TABLE
+//  USERS TABLE
 db.run(`
 
 CREATE TABLE IF NOT EXISTS users (
@@ -65,7 +99,7 @@ CREATE TABLE IF NOT EXISTS users (
 `);
 
 
-// 👑 ADMIN ACCOUNT
+//  ADMIN ACCOUNT
 db.run(`
 
 INSERT OR IGNORE INTO users
@@ -93,7 +127,7 @@ VALUES
 `);
 
 
-// 🔐 LOGIN
+//  LOGIN
 app.post("/login", (req, res) => {
 
   const username =
@@ -104,6 +138,49 @@ app.post("/login", (req, res) => {
 
   const role =
     req.body.role;
+
+
+  //  IP
+  const ip =
+
+    req.headers["x-forwarded-for"] ||
+
+    req.socket.remoteAddress;
+
+
+  //  GEO LOCATION
+  const geo =
+    geoip.lookup(ip);
+
+
+  console.log(
+
+    "Login Attempt",
+
+    {
+
+      username,
+
+      ip,
+
+      country:
+        geo?.country ||
+
+        "Unknown",
+
+      city:
+        geo?.city ||
+
+        "Unknown",
+
+      time:
+        new Date()
+        .toLocaleString()
+
+    }
+
+  );
+
 
   db.get(
 
@@ -161,7 +238,7 @@ app.post("/login", (req, res) => {
 });
 
 
-// 📝 REGISTER
+// REGISTER
 app.post("/register", (req, res) => {
 
   const username =
@@ -197,6 +274,8 @@ app.post("/register", (req, res) => {
 
       if (err) {
 
+        console.log(err);
+
         return res.json({
 
           success: false,
@@ -221,18 +300,30 @@ app.post("/register", (req, res) => {
 });
 
 
-// 🚀 START SERVER
- const PORT =
-  process.env.PORT || 3000;
-
-server.listen(PORT, () => {
+// SOCKET
+io.on("connection", () => {
 
   console.log(
-    `🏥 Running on ${PORT}`
+    "🔌 User Connected"
   );
 
 });
-  //  "🏥 Running On http://localhost:3000"
+
+
+//  PORT
+const PORT =
+
+  process.env.PORT ||
+
+  3000;
+
+
+//  START
+server.listen(PORT, () => {
+
+  console.log(
+
+    `Running On Port ${PORT}`
 
   );
 
